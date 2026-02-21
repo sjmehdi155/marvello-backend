@@ -12,8 +12,23 @@ dotenv.config();
 
 const app = express();
 
+const origins = [
+    process.env.FRONTEND_URL,
+    "http://localhost:3000",
+    "https://marvello-frontend.vercel.app"
+].filter(Boolean).map(url => url.replace(/\/$/, ""));
+
 const corsOptions = {
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    origin: function (origin, callback) {
+        // Allow requests with no origin (like mobile apps or curl)
+        if (!origin) return callback(null, true);
+
+        if (origins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
     credentials: true,
 };
 
